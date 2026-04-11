@@ -193,6 +193,34 @@ Always include explicit `strokeColor`, `fontColor`, `labelBackgroundColor`, and 
 edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#232F3E;fontColor=#232F3E;labelBackgroundColor=#ffffff;labelBorderColor=none;
 ```
 
+## Edge label positioning (avoid overlapping the arrow line)
+
+Edge labels default to the midpoint of the arrow and sit directly on the line, making them hard to read. Always offset labels above the arrow by setting `y="-15"` on the edge's `mxGeometry`:
+
+```xml
+<mxCell id="e0" value="ラベル" edge="1" ...>
+    <mxGeometry relative="1" y="-15" as="geometry"/>
+</mxCell>
+```
+
+For edges that also have explicit waypoints, combine both:
+
+```xml
+<mxCell id="e1" value="ラベル" edge="1" ...>
+    <mxGeometry relative="1" y="-15" as="geometry">
+        <Array as="points">
+            <mxPoint x="500" y="390"/>
+            <mxPoint x="900" y="390"/>
+        </Array>
+    </mxGeometry>
+</mxCell>
+```
+
+**Key rules:**
+- Apply `y="-15"` to **every** edge that has a label — short arrows are especially prone to overlap.
+- For horizontal edges, negative `y` moves the label above the line; for vertical edges it shifts the label to the left.
+- If the label still overlaps after the offset, increase the perpendicular gap by widening the space between the source and target icons, so the arrow is longer and the midpoint label has more room.
+
 ## Cross-group arrow routing
 
 Long arrows that span multiple groups often produce overlapping labels or tangled paths. Fix this by adding explicit waypoints that route the arrow through the **gap between group rows** rather than letting draw.io auto-route.
