@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "vp config --no-agent",
     "check": "vp check && vp test run"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@commitlint/types": "21.3.0",
     "@types/node": "26.6.12",
     "vite-plus": "1.12.0"
   },
