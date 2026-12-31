@@ -1,4 +1,4 @@
-import { readSpec } from "../spec.ts";
+import { readSpec } from "../readSpec.ts";
 
 const node = (id: string, at: number[]): object => ({
   id,

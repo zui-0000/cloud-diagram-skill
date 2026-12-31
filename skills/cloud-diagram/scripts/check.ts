@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 
-import { checkDrawing } from "./lib/checkDrawing.ts";
+import { checkDrawing } from "./lib/check/checkDrawing.ts";
 import { printCheck } from "./lib/printCheck.ts";
-import { readDrawio } from "./lib/readDrawio.ts";
+import { readDrawio } from "./lib/read/readDrawio.ts";
 import { clouds } from "./providers/index.ts";
 
 const files = process.argv.slice(2);

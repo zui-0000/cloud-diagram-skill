@@ -1,4 +1,4 @@
-import type { CheckResult } from "./checkDrawing.ts";
+import type { CheckResult } from "./check/checkDrawing.ts";
 
 export const printCheck = (
   name: string,

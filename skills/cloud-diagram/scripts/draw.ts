@@ -11,13 +11,14 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { checkDrawing } from "./lib/checkDrawing.ts";
+import { checkDrawing } from "./lib/check/checkDrawing.ts";
 import { exportDiagram } from "./lib/exportDiagram.ts";
 import { ownValue } from "./lib/ownValue.ts";
 import { printCheck } from "./lib/printCheck.ts";
-import { readDrawio } from "./lib/readDrawio.ts";
-import { SpecError, readSpec } from "./lib/spec.ts";
-import { writeDrawio } from "./lib/writeDrawio.ts";
+import { readDrawio } from "./lib/read/readDrawio.ts";
+import { readSpec } from "./lib/spec/readSpec.ts";
+import { SpecError } from "./lib/spec/types.ts";
+import { writeDrawio } from "./lib/write/writeDrawio.ts";
 import { clouds } from "./providers/index.ts";
 
 const USAGE = "使い方: draw.ts <図の元.json> [--out <フォルダ>]";

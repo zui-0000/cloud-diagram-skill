@@ -133,3 +133,46 @@ export const pointOnPath = (points: Point[], along = 0, aside = 0): Point => {
   }
   return points[0] ?? { x: 0, y: 0 };
 };
+
+export const centerOf = ({ x, y, width, height }: Rect): Point => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+export const add = (a: Point, b: Point): Point => ({
+  x: a.x + b.x,
+  y: a.y + b.y,
+});
+
+export const borderSegments = (rect: Rect): Segment[] =>
+  toSegments([
+    { x: rect.x, y: rect.y },
+    { x: right(rect), y: rect.y },
+    { x: right(rect), y: bottom(rect) },
+    { x: rect.x, y: bottom(rect) },
+    { x: rect.x, y: rect.y },
+  ]);
+
+export const edgesOf = ({ x, y, width, height }: Rect): Rect[] => [
+  { x, y, width, height: 0 },
+  { x, y: y + height, width, height: 0 },
+  { x, y, width: 0, height },
+  { x: x + width, y, width: 0, height },
+];
+
+export const countCrossings = (paths: Point[][]): number => {
+  const lines = paths.map(toSegments);
+  return lines.reduce(
+    (total, line, index) =>
+      total +
+      lines
+        .slice(index + 1)
+        .flat()
+        .reduce(
+          (sum, other) =>
+            sum + line.filter((one) => crossEachOther(one, other)).length,
+          0,
+        ),
+    0,
+  );
+};

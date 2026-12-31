@@ -3,13 +3,16 @@ import {
   type Rect,
   type Segment,
   crossesRect,
+  edgesOf,
   inflate,
   lengthOf,
   overlaps,
   toSegments,
-} from "./geometry.ts";
-import { type Layout, flowLabelSize } from "./layout.ts";
-import type { FlowSpec } from "./spec.ts";
+} from "../geometry.ts";
+import { flowLabelSize } from "../layout/flowLabelSize.ts";
+import type { Size } from "../layout/sizes.ts";
+import type { Layout } from "../layout/types.ts";
+import type { FlowSpec } from "../spec/types.ts";
 
 export type PlacedLabel = Rect;
 
@@ -18,13 +21,15 @@ interface LabeledPath {
   points: Point[];
 }
 
+interface Candidate {
+  rect: Rect;
+  cost: number;
+}
+
 const AWAY_FROM_LINE = 5;
 const FRACTIONS = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8];
 
-const candidatesOn = (
-  segment: Segment,
-  { width, height }: { width: number; height: number },
-): { rect: Rect; cost: number }[] =>
+const candidatesOn = (segment: Segment, { width, height }: Size): Candidate[] =>
   FRACTIONS.flatMap((fraction) => {
     const x = segment.from.x + (segment.to.x - segment.from.x) * fraction;
     const y = segment.from.y + (segment.to.y - segment.from.y) * fraction;
@@ -53,6 +58,25 @@ const candidatesOn = (
     }));
   });
 
+const findTaken = ({ nodes, notes, groups }: Layout): Rect[] => [
+  ...[
+    ...nodes.flatMap(({ icon, nameAndRoleRect }) => [icon, nameAndRoleRect]),
+    ...notes.map(({ rect }) => rect),
+    ...groups.flatMap(({ title, badge }) => (badge ? [title, badge] : [title])),
+  ].map((rect) => inflate(rect, 4)),
+  ...groups.flatMap(({ rect }) =>
+    edgesOf(rect).map((edge) => inflate(edge, 3)),
+  ),
+];
+
+/** 長い文字ほど置ける場所が少ないので、先に置く */
+const labeledWidestFirst = (paths: LabeledPath[]): LabeledPath[] =>
+  paths
+    .filter(({ spec }) => spec.label !== undefined || spec.step !== undefined)
+    .toSorted(
+      (a, b) => flowLabelSize(b.spec).width - flowLabelSize(a.spec).width,
+    );
+
 export const placeLabels = (
   layout: Layout,
   paths: LabeledPath[],
@@ -62,44 +86,18 @@ export const placeLabels = (
   cost: number;
 } => {
   const lines = paths.flatMap(({ points }) => toSegments(points));
-  const borders = layout.groups.flatMap(({ rect }) => {
-    const { x, y, width, height } = rect;
-    return [
-      { x, y, width, height: 0 },
-      { x, y: y + height, width, height: 0 },
-      { x, y, width: 0, height },
-      { x: x + width, y, width: 0, height },
-    ].map((edge) => inflate(edge, 3));
-  });
-  const taken = [
-    ...layout.nodes.flatMap(({ icon, nameAndRoleRect }) => [
-      inflate(icon, 4),
-      inflate(nameAndRoleRect, 4),
-    ]),
-    ...layout.notes.map(({ rect }) => inflate(rect, 4)),
-    ...layout.groups.flatMap(({ title, badge }) => [
-      inflate(title, 4),
-      ...(badge ? [inflate(badge, 4)] : []),
-    ]),
-    ...borders,
-  ];
+  const taken = findTaken(layout);
+  const isFree = ({ rect }: Candidate): boolean =>
+    !taken.some((other) => overlaps(rect, other)) &&
+    !lines.some((line) => crossesRect(line, inflate(rect, 2)));
+
   const labels = new Map<FlowSpec, PlacedLabel>();
   const unplaced: FlowSpec[] = [];
   let cost = 0;
-  const widestFirst = paths
-    .filter(({ spec }) => spec.label !== undefined || spec.step !== undefined)
-    .toSorted(
-      (a, b) => flowLabelSize(b.spec).width - flowLabelSize(a.spec).width,
-    );
-  for (const { spec, points } of widestFirst) {
-    const size = flowLabelSize(spec);
+  for (const { spec, points } of labeledWidestFirst(paths)) {
     const [best] = toSegments(points)
-      .flatMap((segment) => candidatesOn(segment, size))
-      .filter(
-        ({ rect }) =>
-          !taken.some((other) => overlaps(rect, other)) &&
-          !lines.some((line) => crossesRect(line, inflate(rect, 2))),
-      )
+      .flatMap((segment) => candidatesOn(segment, flowLabelSize(spec)))
+      .filter(isFree)
       .sort((a, b) => a.cost - b.cost);
     if (!best) {
       unplaced.push(spec);
