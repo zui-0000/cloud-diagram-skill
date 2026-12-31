@@ -11,11 +11,11 @@ import { INK, QUIET, TEXT, textStyle } from "./styles.ts";
 import { writeFlow } from "./writeFlow.ts";
 import { writeGroups } from "./writeGroups.ts";
 import { writeNodes } from "./writeNodes.ts";
-import { writePanel } from "./writePanel.ts";
+import { writeSteps } from "./writeSteps.ts";
 
 const MARGIN = 32;
 const HEADER_GAP = 28;
-const PANEL_GAP = 48;
+const STEPS_GAP = 48;
 const TITLE_SIZE = 22;
 const SUMMARY_SIZE = 14;
 
@@ -87,18 +87,18 @@ export const writeDrawio = (spec: DiagramSpec, cloud: Cloud): string => {
   const flows = routeFlows(layout, spec.flows);
   const drawing = boundsOf(layout, flows);
   const header = writeHeader(spec, drawing);
-  const panel = writePanel(spec, {
-    x: right(drawing) + PANEL_GAP,
+  const steps = writeSteps(spec.steps, {
+    x: right(drawing) + STEPS_GAP,
     y: drawing.y,
   });
   const cells = [
-    writeBackground(union([drawing, ...header.rects, ...panel.rects])),
+    writeBackground(union([drawing, ...header.rects, ...steps.rects])),
     ...header.cells,
     ...writeGroups(layout),
     ...flows.flatMap((flow, index) => writeFlow(flow, layout, index)),
     ...writeNodes(layout, spec.groups),
     ...writeNotes(layout),
-    ...panel.cells,
+    ...steps.cells,
   ];
   return `<mxfile><diagram id="diagram" name="${escapeXml(spec.title)}"><mxGraphModel background="#FFFFFF" grid="1" gridSize="10" page="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>\n${cells.join("\n")}\n</root></mxGraphModel></diagram></mxfile>\n`;
 };

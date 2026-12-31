@@ -9,7 +9,9 @@ Licensed under the Apache License, Version 2.0
 (http://www.apache.org/licenses/LICENSE-2.0)
 
 - skills/cloud-diagram/data/aws-icons.json: names and colors of the AWS shapes,
-  extracted from draw.io 29.6.6 on 2026-12-31. No artwork is included.
+  extracted from draw.io 33.0.9 on 2026-12-31. No artwork is included.
+- skills/cloud-diagram/scripts/lib/readShapeNames.ts: reads the packed shape
+  definitions, following the decoder in draw.io's stencils.min.js.
 - skills/cloud-diagram/scripts/providers/aws.ts: style values of the AWS groups
   and icons, adapted from the draw.io shape library.
 

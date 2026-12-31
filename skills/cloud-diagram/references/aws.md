@@ -34,6 +34,7 @@ AWS の公式のアイコンの資料（2026-07-31 版、<https://aws.amazon.com
 | ECS（Fargate で動かす）                  | `fargate`                         |
 | AWS Certificate Manager                  | `certificate_manager_3`           |
 | Amazon CloudWatch                        | `cloudwatch_2`                    |
+| Amazon Quick（前の名前は QuickSight）    | `quick_suite`                     |
 | Amazon SES                               | `simple_email_service`            |
 | AWS Systems Manager Session Manager      | `systems_manager_session_manager` |
 | GitHub Actions（AWS の外）               | `github`                          |
@@ -43,8 +44,9 @@ AWS の公式のアイコンの資料（2026-07-31 版、<https://aws.amazon.com
 
 ## アイコンの一覧を作り直す
 
-draw.io の版を上げて新しいアイコンが増えたら、`<スキル>/scripts/updateIcons.ts` で作り直す。
+新しいアイコンが増えた版の draw.io が出たら、`<スキル>/scripts/updateIcons.ts <版>`（`33.0.9` など）で作り直す。
 
-- 使えるのは、31.4.2 までの draw.io。31.4.5 からは、アプリの中に元のファイルが入っていない（31.4.3 と 31.4.4 は確かめていない）
-- 引数が無ければ、macOS の draw.io を読む。ほかの OS では、`app.asar` のあるフォルダを引数で渡す
-- 作り直したら、リポジトリのルートの `NOTICE` にある draw.io の版と日付も直す
+- 読むのは、draw.io の GitHub にある、その版のソース。手元の draw.io は使わないので、どの OS でも動く。読めるのは 32.0.1 から（31.7.0 までは、図形の定義の書き方が違う）
+- draw.io が「AWS (retired)」（引退）の分類だけに置くアイコンは、`services` と `resources` に入らない。`shapes` には残るので、前に描いた図の検査では指摘されない。図の元の JSON にその名前があると、描き直すときに止まるので、今の名前に替える
+- 作り直したら、手元の draw.io も同じ版に上げ、`examples/` の 3 つの JSON を `<スキル>/scripts/draw.ts <JSON> --out examples` で描き直す。アイコンが欠けたり変わったりしていないかを PNG で確かめる
+- リポジトリのルートの `NOTICE` にある版と日付、`README.md` の確かめた版と日付も直す

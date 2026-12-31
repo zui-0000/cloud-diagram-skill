@@ -1,36 +1,50 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { readAsarFile } from "./lib/readAsarFile.ts";
+import { readShapeNames } from "./lib/readShapeNames.ts";
 
-const RESOURCES =
-  process.argv[2] ?? "/Applications/draw.io.app/Contents/Resources";
-const WEBAPP = "drawio/src/main/webapp";
+const version = process.argv[2] ?? "";
+if (!/^\d+\.\d+\.\d+$/.test(version)) {
+  console.error("使い方: updateIcons.ts <draw.io の版（33.0.9 など）>");
+  process.exit(2);
+}
+
+const SOURCE = `https://raw.githubusercontent.com/jgraph/drawio/v${version}/src/main/webapp/js`;
 const OUTPUT = fileURLToPath(
   new URL("../data/aws-icons.json", import.meta.url),
 );
 
-const archive = readFileSync(`${RESOURCES}/app.asar`);
-const sidebar = readAsarFile(
-  archive,
-  `${WEBAPP}/js/diagramly/sidebar/Sidebar-AWS4.js`,
-);
-const stencils = readAsarFile(archive, `${WEBAPP}/stencils/aws4.xml`);
-const packageJson: unknown = JSON.parse(readAsarFile(archive, "package.json"));
+const download = async (path: string): Promise<string> => {
+  const response = await fetch(`${SOURCE}/${path}`, {
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!response.ok) {
+    throw new Error(`${response.url} を取れない（${response.status}）`);
+  }
+  return response.text();
+};
 
-const shapes = [...stencils.matchAll(/<shape[^>]*\sname="([^"]+)"/g)]
-  .map(([, name = ""]) => name.toLowerCase().replaceAll(" ", "_"))
+const [sidebar, stencils] = await Promise.all([
+  download("diagramly/sidebar/Sidebar-AWS4.js"),
+  download("stencils.min.js"),
+]);
+
+const shapes = readShapeNames(stencils, "aws4.xml")
+  .map((name) => name.toLowerCase().replaceAll(" ", "_"))
   .sort();
 const known = new Set(shapes);
+
+/** draw.io が、終わったサービスや古いアイコンを集めた分類。新しい図には使わせない */
+const RETIRED_SECTION = "AWS (retired)";
 
 /** ここに挙げたアイコンは、draw.io では 2 つの分類に別の色で出てくる。AWS の公式のアイコン集での分類を選ぶ */
 const PREFERRED_SECTIONS: Record<string, string> = {
   api_gateway: "AWS / Network & Content Delivery",
-  cloud_directory: "AWS / Security, Identity & Compliance",
-  compute_optimizer: "AWS / Management & Governance",
+  cloud_directory: "AWS / Security & Identity",
+  compute_optimizer: "AWS / Management Tools",
   elastic_load_balancing: "AWS / Network & Content Delivery",
-  quantum_ledger_database: "AWS / Database",
+  shield_shield_advanced: "AWS / Security & Identity",
   snowball: "AWS / Storage",
   snowball_edge: "AWS / Storage",
 };
@@ -42,6 +56,7 @@ let section = "";
 for (const line of sidebar.split("\n")) {
   section =
     /addPaletteFunctions\('[^']*', '([^']*)'/.exec(line)?.[1] ?? section;
+  if (section === RETIRED_SECTION) continue;
   const variable = /var (n\d*) = (.*)/.exec(line);
   if (variable?.[1] && variable[2]) {
     colors.set(variable[1], /fillColor=(#\w{6})/.exec(variable[2])?.[1] ?? "");
@@ -62,16 +77,19 @@ const counts = [services, resources, shapes].map(
 );
 if (counts.includes(0)) {
   throw new Error(
-    "アイコンを読み取れない。draw.io の中の書き方が変わっている。一覧は書き換えていない",
+    "アイコンを読み取れない。draw.io のソース（Sidebar-AWS4.js か stencils.min.js）の書き方が変わっている。一覧は書き換えていない",
   );
 }
 
-const version =
-  typeof packageJson === "object" &&
-  packageJson !== null &&
-  "version" in packageJson
-    ? String(packageJson.version)
-    : "不明";
+const missing = Object.keys(PREFERRED_SECTIONS).filter(
+  (name) => !(name in services) && !(name in resources),
+);
+if (missing.length > 0) {
+  throw new Error(
+    `${missing.join("・")} が、選んだ分類に無い。draw.io の分類の名前が変わったか、アイコンが引退した。一覧は書き換えていない`,
+  );
+}
+
 const sort = (icons: Record<string, string>): Record<string, string> =>
   Object.fromEntries(
     Object.entries(icons).sort(([a], [b]) => a.localeCompare(b)),

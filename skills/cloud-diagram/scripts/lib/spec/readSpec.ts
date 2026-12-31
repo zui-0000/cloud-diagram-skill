@@ -93,7 +93,6 @@ export const readSpec = (value: unknown): DiagramSpec => {
     "flows",
     "notes",
     "steps",
-    "subLabel",
   ]);
   const spec: DiagramSpec = {
     cloud: readOptionalText(fields, "cloud", "図") ?? "aws",
@@ -104,7 +103,6 @@ export const readSpec = (value: unknown): DiagramSpec => {
     flows: readList(fields, "flows", "図").map(readFlow),
     notes: readList(fields, "notes", "図").map(readNote),
     steps: readTexts(fields, "steps", "図"),
-    subLabel: readOptionalText(fields, "subLabel", "図") ?? "補助",
   };
   if (spec.nodes.length === 0) fail("図", "nodes が空");
   checkReferences(spec);
