@@ -16,7 +16,15 @@ AWS の例（ECS で動かす Web アプリの、リクエストの流れ）:
 
 ## 入れ方
 
-Claude Code で、次の 2 つを順に打つ。
+draw.io のデスクトップ版を、[Homebrew](https://brew.sh/ja/) で入れる。
+
+```bash
+brew install --cask drawio
+```
+
+もう入っていて古いときは、`brew upgrade --cask drawio` で新しくする。
+
+次に、Claude Code で 2 つを順に打つ。
 
 ```text
 /plugin marketplace add zui-0000/cloud-diagram-skill
