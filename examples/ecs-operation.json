@@ -1,0 +1,36 @@
+{
+  "title": "ECS の Web アプリ：デプロイと運用",
+  "summary": "アプリの新しい版を出す流れと、動いているアプリを調べるための仕組み",
+  "nodes": [
+    { "id": "ci", "icon": "github", "name": "GitHub Actions", "role": "新しい版を組み立てる", "at": [1, 2] },
+    { "id": "developer", "icon": "user", "name": "開発者", "role": "動きを調べる", "at": [1, 3] },
+    { "id": "registry", "icon": "ecr", "name": "Amazon ECR", "role": "コンテナイメージを置く", "at": [2, 2] },
+    { "id": "session", "icon": "systems_manager_session_manager", "name": "AWS Systems Manager\nSession Manager", "role": "安全な入口になる", "at": [2, 3] },
+    { "id": "secrets", "icon": "secrets_manager", "name": "AWS Secrets Manager", "role": "DB のパスワードを守る", "at": [2, 1] },
+    { "id": "settings", "icon": "parameter_store", "name": "AWS Systems Manager\nParameter Store", "role": "アプリの秘密の値を守る", "at": [3, 1] },
+    { "id": "app", "icon": "fargate", "name": "Amazon ECS\n（AWS Fargate）", "role": "アプリを動かす", "at": [3, 2] },
+    { "id": "logs", "icon": "cloudwatch_2", "name": "Amazon CloudWatch\nLogs", "role": "動きの記録をためる", "at": [4, 2] }
+  ],
+  "groups": [
+    { "id": "cloud", "kind": "aws-cloud", "contains": ["registry", "session", "secrets", "settings", "logs", "vpc"] },
+    { "id": "vpc", "kind": "vpc", "contains": ["private"] },
+    { "id": "private", "kind": "private-subnet", "contains": ["app"] }
+  ],
+  "flows": [
+    { "from": "ci", "to": "registry", "step": 1, "label": "新しい版を置く" },
+    { "from": "ci", "to": "app", "step": 2, "label": "入れ替えを頼む" },
+    { "from": "registry", "to": "app", "step": 3, "label": "新しい版を渡す" },
+    { "from": "app", "to": "logs", "label": "記録を送る", "kind": "sub" },
+    { "from": "secrets", "to": "app", "label": "パスワードを渡す", "kind": "sub" },
+    { "from": "settings", "to": "app", "label": "秘密の値を渡す", "kind": "sub" },
+    { "from": "developer", "to": "session", "label": "つなぐ", "kind": "sub" },
+    { "from": "session", "to": "app", "label": "中に入って調べる", "kind": "sub" }
+  ],
+  "notes": [{ "text": "Session Manager から入るので、踏み台のサーバーは置かない", "at": [3, 3] }],
+  "steps": [
+    "コードを変えると、GitHub Actions が新しいコンテナイメージを作り、Amazon ECR に置く。",
+    "ECS に、新しい版への入れ替えを頼む。",
+    "ECS が新しい版を受け取り、古い版と入れ替えて動かす。"
+  ],
+  "subLabel": "補助（秘密の値・記録・調べるとき）"
+}
