@@ -35,7 +35,6 @@ export interface DiagramSpec {
   flows: FlowSpec[];
   notes: NoteSpec[];
   steps: string[];
-  subLabel: string;
 }
 
 export class SpecError extends Error {}

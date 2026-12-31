@@ -16,10 +16,9 @@
     { "from": "user", "to": "api", "step": 1, "label": "メモを送る" },
     { "from": "api", "to": "save", "step": 2 },
     { "from": "save", "to": "db", "step": 3, "label": "保存する" },
-    { "from": "save", "to": "logs", "kind": "sub" }
+    { "from": "save", "to": "logs", "label": "記録を送る", "kind": "sub" }
   ],
-  "steps": ["利用者がメモを送る。", "受け取ったメモを、処理に渡す。", "中身を確かめて保存する。"],
-  "subLabel": "動きの記録"
+  "steps": ["利用者がメモを送る。", "受け取ったメモを、処理に渡す。", "中身を確かめて保存する。"]
 }
 ```
 
@@ -32,7 +31,6 @@
 | `flows`            | 線。`kind` は `main`（省いたとき）か `sub`。`step` は番号、`label` は線の文字                                                                        |
 | `steps`            | 番号ごとの説明。1 番から順に書く                                                                                                                     |
 | `notes`            | 注釈。`{ "text": "…", "at": [3, 3] }`。`at` は、アイコンの無いマスにする                                                                            |
-| `subLabel`         | 凡例に出す、`sub` の線の説明。省くと「補助」                                                                                                         |
 
 `flows` の決まり
 

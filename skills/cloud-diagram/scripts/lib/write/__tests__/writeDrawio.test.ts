@@ -38,17 +38,6 @@ describe("writeDrawio", () => {
     );
   });
 
-  it("補助の線だけの図にも、その説明を出す", () => {
-    const nodes = [node("a", [1, 1]), node("b", [2, 1])];
-    const flows = [{ from: "a", to: "b", kind: "sub" }];
-    const { texts } = readDrawio(
-      drawSpec({ nodes, flows, subLabel: "証明書" }),
-    );
-    const shown = texts.map(({ text }) => text);
-    expect(shown).toContain("証明書");
-    expect(shown).not.toContain("主な流れ");
-  });
-
   it("入れていないものが枠の範囲にあれば、止まる", () => {
     const nodes = [node("a", [1, 1]), node("b", [2, 1]), node("c", [3, 1])];
     const groups = [{ id: "g", kind: "vpc", contains: ["a", "c"] }];
