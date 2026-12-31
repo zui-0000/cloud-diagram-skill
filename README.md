@@ -1,10 +1,18 @@
 # cloud-diagram-skill
 
-AWS の構成を言葉で伝えると、日本語の設計図を描く Claude Code のスキル。draw.io で編集できる。
+AWS の構成を言葉で伝えると、日本語の設計図を描く Claude Code のスキル。できた図は draw.io で編集できる。
 
-AWS の例（ECS で動かす Web アプリの、リクエストの流れ）:
+## こんな図ができる
+
+どれも、スキルが書き出したままの図。番号を順にたどると、何がどの順に起きるかが分かる。画像を押すと、大きく見られる。
+
+### AWS: ECS で動かす Web アプリ
+
+利用者が画面を開いてから、データを読み書きして結果が返るまでの流れ。
 
 ![ECS の Web アプリの設計図。利用者の操作が WAF とロードバランサーを通って ECS に届き、データベースに保存されるまでを、番号付きの線で示している](examples/ecs-request.png)
+
+ほかの見本: [ECS のデプロイと運用](examples/ecs-operation.png)・[サーバーレスの Web アプリ](examples/serverless.png)
 
 ## 動作環境
 
@@ -48,8 +56,6 @@ brew install --cask drawio
 できた図は「WAF を足して」のように頼んで直せる。draw.io でも編集できるが、そのあと頼んで描き直すと、手で直した分は消える。
 
 今ある draw.io の図を渡して「重なりを調べて」と頼むこともできる。
-
-見本は [examples](examples) にある（[ECS のリクエスト](examples/ecs-request.png)・[ECS の運用](examples/ecs-operation.png)・[サーバーレス](examples/serverless.png)）。
 
 ## 開発
 
