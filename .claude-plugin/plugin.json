@@ -1,0 +1,8 @@
+{
+  "name": "cloud-diagram",
+  "description": "AWS の構成を伝えると、draw.io で編集できる設計図（SVG）と画像（PNG）を日本語で作る",
+  "author": { "name": "zui-0000" },
+  "repository": "https://github.com/zui-0000/cloud-diagram-skill",
+  "license": "Apache-2.0",
+  "keywords": ["aws", "architecture-diagram", "drawio", "japanese"]
+}

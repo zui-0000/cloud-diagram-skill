@@ -1,0 +1,7 @@
+savePrefix: ""
+
+# pnpm の版は Vite+ が devEngines.packageManager を見て決める
+pmOnFail: ignore
+
+minimumReleaseAge: 1440
+trustPolicy: no-downgrade

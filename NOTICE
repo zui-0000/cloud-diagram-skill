@@ -1,0 +1,18 @@
+cloud-diagram
+
+This product includes material derived from the following work.
+
+draw.io (https://github.com/jgraph/drawio)
+Copyright (c) 2020-2025, JGraph Holdings Ltd
+Copyright (c) 2020-2025, draw.io AG
+Licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0)
+
+- skills/cloud-diagram/data/aws-icons.json: names and colors of the AWS shapes,
+  extracted from draw.io 29.6.6 on 2026-12-31. No artwork is included.
+- skills/cloud-diagram/scripts/providers/aws.ts: style values of the AWS groups
+  and icons, adapted from the draw.io shape library.
+
+The diagrams in examples/ contain AWS Architecture Icons, drawn by draw.io.
+AWS and the AWS icons are trademarks of Amazon.com, Inc. or its affiliates.
+This project is not affiliated with or endorsed by AWS or draw.io.

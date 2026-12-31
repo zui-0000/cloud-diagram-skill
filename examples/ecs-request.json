@@ -1,0 +1,50 @@
+{
+  "title": "ECS の Web アプリ：リクエストの流れ",
+  "summary": "ブラウザから使うアプリ。画面は CloudFront が配り、処理は ECS のコンテナがする",
+  "nodes": [
+    { "id": "user", "icon": "users", "name": "利用者", "role": "ブラウザで使う", "at": [1, 2] },
+    { "id": "cert", "icon": "certificate_manager_3", "name": "AWS Certificate\nManager", "role": "通信の証明書を出す", "at": [2, 1] },
+    { "id": "dns", "icon": "route_53", "name": "Amazon Route 53", "role": "アプリの接続先を教える", "at": [2, 3] },
+    { "id": "cdn", "icon": "cloudfront", "name": "Amazon CloudFront", "role": "画面を配る", "at": [3, 1] },
+    { "id": "web", "icon": "s3", "name": "Amazon S3", "role": "画面のファイルを置く", "at": [4, 1] },
+    { "id": "waf", "icon": "waf", "name": "AWS WAF", "role": "怪しいアクセスを止める", "at": [3, 2] },
+    { "id": "alb", "icon": "application_load_balancer", "name": "Application\nLoad Balancer", "role": "アクセスを振り分ける", "at": [4, 2] },
+    { "id": "nat", "icon": "nat_gateway", "name": "NAT Gateway", "role": "外へ出る通信を中継する", "at": [5, 2] },
+    { "id": "app", "icon": "fargate", "name": "Amazon ECS\n（AWS Fargate）", "role": "アプリの処理をする", "at": [4, 3] },
+    { "id": "db", "icon": "aurora", "name": "Amazon Aurora\nPostgreSQL Serverless", "role": "データを保存する", "at": [5, 4] },
+    { "id": "cache", "icon": "elasticache", "name": "Amazon ElastiCache\nfor Valkey", "role": "ログインの状態と\n使った回数を覚える", "at": [5, 3] },
+    { "id": "mail", "icon": "simple_email_service", "name": "Amazon SES", "role": "登録の確認メールを送る", "at": [6, 2] }
+  ],
+  "groups": [
+    { "id": "cloud", "kind": "aws-cloud", "contains": ["cert", "dns", "cdn", "web", "waf", "mail", "vpc"] },
+    { "id": "vpc", "kind": "vpc", "contains": ["public", "private"] },
+    { "id": "public", "kind": "public-subnet", "contains": ["alb", "nat"] },
+    { "id": "private", "kind": "private-subnet", "contains": ["app", "db", "cache"] }
+  ],
+  "flows": [
+    { "from": "user", "to": "dns", "label": "接続先を調べる", "kind": "sub" },
+    { "from": "cert", "to": "cdn", "label": "証明書", "kind": "sub" },
+    { "from": "user", "to": "cdn", "step": 1, "label": "画面を開く" },
+    { "from": "cdn", "to": "web", "step": 2, "label": "読み込む" },
+    { "from": "user", "to": "waf", "step": 3, "label": "操作を送る" },
+    { "from": "waf", "to": "alb", "step": 4, "label": "通す" },
+    { "from": "alb", "to": "app", "step": 5, "label": "渡す" },
+    { "from": "app", "to": "cache", "step": 6, "label": "状態を確かめる" },
+    { "from": "app", "to": "db", "step": 7, "label": "読み書き" },
+    { "from": "app", "to": "nat", "label": "外へ出る", "kind": "sub" },
+    { "from": "nat", "to": "mail", "label": "送信を頼む", "kind": "sub" }
+  ],
+  "notes": [
+    { "text": "ALB にも証明書を付ける。サブネットは、2 つのアベイラビリティーゾーンに分けて置く", "at": [6, 1] }
+  ],
+  "steps": [
+    "利用者がブラウザでアプリを開く。",
+    "画面のファイルを読み込んで、ブラウザに表示する。",
+    "ボタンを押すなどの操作を、アプリの処理に向けて送る。",
+    "怪しいアクセスを止め、問題の無いものだけを通す。",
+    "動いているコンテナのどれかに振り分ける。",
+    "ログイン中かどうかと、使いすぎていないかを確かめる。",
+    "データを読み書きして、結果を返す。"
+  ],
+  "subLabel": "補助（接続先・証明書・メール）"
+}

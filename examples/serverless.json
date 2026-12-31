@@ -1,0 +1,56 @@
+{
+  "title": "サーバーレスの Web アプリ",
+  "summary": "ブラウザから使うアプリ。すぐ返す処理と、時間のかかる処理を分けて動かす",
+  "nodes": [
+    { "id": "user", "icon": "users", "name": "利用者", "role": "ブラウザで使う", "at": [1, 2] },
+    { "id": "dns", "icon": "route_53", "name": "Amazon Route 53", "role": "アプリの接続先を教える", "at": [2, 1] },
+    { "id": "cdn", "icon": "cloudfront", "name": "Amazon CloudFront", "role": "入口になって画面を配る", "at": [2, 2] },
+    { "id": "waf", "icon": "waf", "name": "AWS WAF", "role": "怪しいアクセスを止める", "at": [2, 3] },
+    { "id": "web", "icon": "s3", "name": "Amazon S3", "role": "画面のファイルを置く", "at": [3, 1] },
+    { "id": "api", "icon": "api_gateway", "name": "Amazon API Gateway", "role": "API の受付をする", "at": [3, 2] },
+    { "id": "auth", "icon": "cognito", "name": "Amazon Cognito", "role": "利用者を確かめる", "at": [3, 3] },
+    { "id": "handler", "icon": "lambda", "name": "AWS Lambda", "role": "すぐ返す処理をする", "at": [4, 2] },
+    { "id": "db", "icon": "dynamodb", "name": "Amazon DynamoDB", "role": "データを保存する", "at": [5, 1] },
+    { "id": "files", "icon": "s3", "name": "Amazon S3", "role": "ファイルを保存する", "at": [4, 1] },
+    { "id": "queue", "icon": "sqs", "name": "Amazon SQS", "role": "後回しの仕事をためる", "at": [5, 2] },
+    { "id": "worker", "icon": "lambda", "name": "AWS Lambda", "role": "ためた仕事をこなす", "at": [6, 2] },
+    { "id": "topic", "icon": "sns", "name": "Amazon SNS", "role": "終わったことを知らせる", "at": [7, 1] },
+    { "id": "workflow", "icon": "step_functions", "name": "AWS Step Functions", "role": "続きの処理を順に進める", "at": [7, 2] },
+    { "id": "bus", "icon": "eventbridge", "name": "Amazon EventBridge", "role": "ほかの処理に合図を送る", "at": [7, 3] }
+  ],
+  "groups": [
+    {
+      "id": "cloud",
+      "kind": "aws-cloud",
+      "contains": ["dns", "cdn", "waf", "web", "api", "auth", "handler", "db", "files", "queue", "worker", "topic", "workflow", "bus"]
+    }
+  ],
+  "flows": [
+    { "from": "user", "to": "dns", "label": "接続先を調べる", "kind": "sub" },
+    { "from": "user", "to": "cdn", "step": 1, "label": "開く" },
+    { "from": "cdn", "to": "waf", "label": "怪しいか調べる", "kind": "sub" },
+    { "from": "cdn", "to": "web", "step": 2, "label": "画面を読み込む" },
+    { "from": "cdn", "to": "api", "step": 3, "label": "操作を送る" },
+    { "from": "api", "to": "auth", "label": "本人か確かめる", "kind": "sub" },
+    { "from": "api", "to": "handler", "step": 4, "label": "処理を頼む" },
+    { "from": "handler", "to": "db", "step": 5, "label": "読み書き" },
+    { "from": "handler", "to": "files", "step": 5, "label": "ファイルを置く" },
+    { "from": "handler", "to": "queue", "step": 6, "label": "仕事を預ける" },
+    { "from": "queue", "to": "worker", "step": 7, "label": "取り出す" },
+    { "from": "worker", "to": "topic", "step": 8, "label": "知らせる" },
+    { "from": "worker", "to": "workflow", "step": 8, "label": "続きを頼む" },
+    { "from": "workflow", "to": "bus", "step": 9, "label": "合図を送る" }
+  ],
+  "steps": [
+    "利用者がブラウザでアプリを開く。",
+    "画面のファイルを読み込んで、ブラウザに表示する。",
+    "ボタンを押すなどの操作が、API の受付に届く。",
+    "本人だと確かめてから、処理をするプログラムを動かす。",
+    "データやファイルを保存して、結果をすぐに画面へ返す。",
+    "時間のかかる仕事は、利用者を待たせないように、列にためる。",
+    "別のプログラムが、ためた仕事を取り出してこなす。",
+    "仕事が終わったら知らせを送り、続きの処理があれば頼む。",
+    "続きの処理も終わったら、ほかの処理に合図を送る。"
+  ],
+  "subLabel": "補助（接続先・守り・本人の確認）"
+}
