@@ -11,7 +11,7 @@ AWS の例（ECS で動かす Web アプリの、リクエストの流れ）:
 | 要るもの | 条件 |
 | --- | --- |
 | OS | macOS。Linux は動くように作ってあるが、試していない。Windows では動かない |
-| [draw.io のデスクトップ版](https://github.com/jgraph/drawio-desktop/releases) | 33.0.9 で確かめた。古い版では、新しいアイコンが出ないことがある。Linux の snap 版では動かない |
+| [draw.io のデスクトップ版](https://github.com/jgraph/drawio-desktop/releases) | 33.0.9（2026-12-31 時点の最新版）で確かめた。古い版では、新しいアイコンが出ないことがある。Linux の snap 版では動かない |
 | Node.js | 24 以上（24 と 26 で確かめた） |
 
 ## 入れ方

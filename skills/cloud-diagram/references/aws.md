@@ -49,4 +49,4 @@ AWS の公式のアイコンの資料（2026-07-31 版、<https://aws.amazon.com
 - 読むのは、draw.io の GitHub にある、その版のソース。手元の draw.io は使わないので、どの OS でも動く。読めるのは 32.0.1 から（31.7.0 までは、図形の定義の書き方が違う）
 - draw.io が「AWS (retired)」（引退）の分類だけに置くアイコンは、`services` と `resources` に入らない。`shapes` には残るので、前に描いた図の検査では指摘されない。図の元の JSON にその名前があると、描き直すときに止まるので、今の名前に替える
 - 作り直したら、手元の draw.io も同じ版に上げ、`examples/` の 3 つの JSON を `<スキル>/scripts/draw.ts <JSON> --out examples` で描き直す。アイコンが欠けたり変わったりしていないかを PNG で確かめる
-- リポジトリのルートの `NOTICE` にある版と日付、`README.md` の確かめた版も直す
+- リポジトリのルートの `NOTICE` にある版と日付、`README.md` の確かめた版と日付も直す
